@@ -9,7 +9,7 @@ GraphSNP: An interactive SNP distance viewer for investigating outbreaks and tra
 
 # How to use it online
 
-Drag and drop input files at: https://graphsnp.fordlab.com/
+Drag and drop input files at: https://graphsnp.fordelab.com/
 
 # How to use it offline
 

@@ -2,7 +2,7 @@
   "name": "graph-snp",
   "version": "1.1.0",
   "description": "GraphSNP: Graph-based outbreak cluster and transmission detection and visualization using single-nucleotide polymorphisms (SNPs) in web browser",
-  "author": "Budi Permana, Beatson Lab UQ, Australia",
+  "author": "Budi Permana, The University of Queensland",
   "private": true,
   "dependencies": {
     "@ant-design/charts": "^1.4.2",

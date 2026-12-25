@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "/graphsnp/static/css/main.749bff89.chunk.css",
-    "main.js": "/graphsnp/static/js/main.1d87feea.chunk.js",
+    "main.js": "/graphsnp/static/js/main.c1ecc2a3.chunk.js",
     "runtime-main.js": "/graphsnp/static/js/runtime-main.a5a7b7e0.js",
     "static/css/2.f5c9f7f0.chunk.css": "/graphsnp/static/css/2.f5c9f7f0.chunk.css",
     "static/js/2.b39a480f.chunk.js": "/graphsnp/static/js/2.b39a480f.chunk.js",
@@ -15,6 +15,6 @@
     "static/css/2.f5c9f7f0.chunk.css",
     "static/js/2.b39a480f.chunk.js",
     "static/css/main.749bff89.chunk.css",
-    "static/js/main.1d87feea.chunk.js"
+    "static/js/main.c1ecc2a3.chunk.js"
   ]
 }
