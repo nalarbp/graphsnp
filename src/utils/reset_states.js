@@ -9,6 +9,7 @@ import { initialState } from "../reducers/index";
 //import isShowingLoadingModalToStore from "../action/isShowingLoadingModalActions";
 //import { changeNavLocation } from "../action/navigationActions";
 
+// eslint-disable-next-line no-unused-vars
 function resetGraphObjects() {
   //doesnt work, why?
   graphMatrixActions.hmmMatrixToStore(initialState.hammMatrix);
@@ -82,6 +83,7 @@ function resetSnpDistSettings() {
   );
 }
 
+// eslint-disable-next-line no-unused-vars
 function resetAllChartsData() {
   //reset all charts data
   chartDataActions.chart_changeAllDistData(null);

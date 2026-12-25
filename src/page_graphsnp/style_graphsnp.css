@@ -1,7 +1,7 @@
 #graphsnp-container {
   background-color: rgb(243, 243, 243);
   padding: 0px;
-  height: calc(100vh - 80px);
+  height: calc(100vh - 80px - var(--legacy-banner-h));
   width: 100%;
 }
 
@@ -10,7 +10,7 @@
   padding: 0px 15px;
   overflow-y: auto;
   overflow-x: hidden;
-  height: calc(100vh - 80px);
+  height: calc(100vh - 80px - var(--legacy-banner-h));
 }
 
 #graphsnp-sider h5 {

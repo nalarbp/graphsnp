@@ -1,8 +1,8 @@
 import {
   CheckCircleFilled,
   DeleteOutlined,
+  InboxOutlined,
   QuestionCircleOutlined,
-  StopOutlined,
 } from "@ant-design/icons";
 import { Button, Col, Row, Tooltip, Upload } from "antd";
 import React from "react";
@@ -31,57 +31,87 @@ import {
   resetDistanceInputRelatedStates,
   resetMetadataInputRelatedStates,
 } from "../utils/reset_states";
+import { notifyError } from "../utils/notify";
 import {
-  extensionCheck,
+  ALIGNMENT_EXTENSIONS,
+  getFileExtension,
+  getMetadataInput,
   graphSNP_desc,
-  loadMetaOrMatrix,
+  loadMatrixCSV,
+  MATRIX_EXTENSIONS,
+  METADATA_EXTENSIONS,
   snpsLoader,
 } from "./util_home";
 
 const { Dragger } = Upload;
 
+const ALIGNMENT_MATRIX_ACCEPT = [
+  ...ALIGNMENT_EXTENSIONS,
+  ...MATRIX_EXTENSIONS,
+].join(", ");
+const METADATA_ACCEPT = METADATA_EXTENSIONS.join(", ");
+
 const InputPlaceholder = (props) => {
-  const beforeUploadHandler = (file, fileList) => {
-    if (file === fileList[0] || file === fileList[1]) {
-      let fileExtension = file.name.match(/\.[0-9a-z]+$/i)[0];
-      let fileType = extensionCheck(fileExtension);
-
-      if (fileType === "SNP") {
-        let reader = new FileReader();
-        reader.readAsText(file);
-        props.isinputLoadingToStore(true);
-        reader.onloadend = function (evt) {
-          const dataText = evt.target.result;
-          snpsLoader(
-            dataText,
-            props.sequenceToStore,
-            props.hmmMatrixToStore,
-            props.isinputLoadingToStore
-          );
-        };
-      }
-
-      if (fileType === "MetaOrMatrix") {
-        const reader = new FileReader();
-        reader.readAsDataURL(file);
-        props.isinputLoadingToStore(true);
-        reader.onloadend = function (evt) {
-          const dataUrl = evt.target.result;
-          loadMetaOrMatrix(
-            dataUrl,
-            props.metadataToStore,
-            props.colorLUTtoStore,
-            props.categoricalMapToStore,
-            props.hmmMatrixToStore,
-            props.isinputLoadingToStore
-          );
-        };
-      }
+  // Alignment (fasta) or distance matrix (csv) -> its own drop box
+  const snpsBeforeUploadHandler = (file) => {
+    const ext = getFileExtension(file.name);
+    if (ALIGNMENT_EXTENSIONS.indexOf(ext) !== -1) {
+      const reader = new FileReader();
+      reader.readAsText(file);
+      props.isinputLoadingToStore(true);
+      reader.onloadend = function (evt) {
+        snpsLoader(
+          evt.target.result,
+          props.sequenceToStore,
+          props.hmmMatrixToStore,
+          props.isinputLoadingToStore
+        );
+      };
+    } else if (MATRIX_EXTENSIONS.indexOf(ext) !== -1) {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      props.isinputLoadingToStore(true);
+      reader.onloadend = function (evt) {
+        loadMatrixCSV(
+          evt.target.result,
+          props.hmmMatrixToStore,
+          props.isinputLoadingToStore
+        );
+      };
+    } else {
+      notifyError(
+        `Unsupported file type "${ext || file.name}". Accepted: ${ALIGNMENT_MATRIX_ACCEPT}`
+      );
     }
     return false; //to avoid upload action (we parse and load it to store instead)
   };
 
-  const removeMetadataHandler = () => {
+  // Metadata table (csv) -> its own drop box
+  const metadataBeforeUploadHandler = (file) => {
+    const ext = getFileExtension(file.name);
+    if (METADATA_EXTENSIONS.indexOf(ext) !== -1) {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      props.isinputLoadingToStore(true);
+      reader.onloadend = function (evt) {
+        getMetadataInput(
+          evt.target.result,
+          props.metadataToStore,
+          props.colorLUTtoStore,
+          props.categoricalMapToStore,
+          props.isinputLoadingToStore
+        );
+      };
+    } else {
+      notifyError(
+        `Unsupported file type "${ext || file.name}". Metadata must be a CSV file (${METADATA_ACCEPT}).`
+      );
+    }
+    return false;
+  };
+
+  const removeMetadataHandler = (e) => {
+    e.stopPropagation();
     props.metadataToStore(null);
     props.categoricalMapToStore(null);
     props.colorLUTtoStore(null);
@@ -93,7 +123,8 @@ const InputPlaceholder = (props) => {
     resetMetadataInputRelatedStates();
   };
 
-  const removeSNPHandler = () => {
+  const removeSNPHandler = (e) => {
+    e.stopPropagation();
     props.sequenceToStore(null);
     props.hmmMatrixToStore(null);
     props.graphObjectToStore(null);
@@ -106,128 +137,112 @@ const InputPlaceholder = (props) => {
     resetDistanceInputRelatedStates();
   };
 
-  const getIconStatus = function (type) {
-    if (type === "SNP") {
-      if (props.sequence || props.hammMatrix) {
-        return (
-          <CheckCircleFilled
-            style={{ fontSize: "12px", color: "lightgreen" }}
-          />
-        );
-      } else {
-        return <StopOutlined style={{ fontSize: "12px" }} />;
-      }
-    }
+  const snpsLoaded = Boolean(props.sequence || props.hammMatrix);
+  const metadataLoaded = Boolean(props.metadata);
 
-    if (type === "Metadata") {
-      if (props.metadata) {
-        return (
-          <CheckCircleFilled
-            style={{ fontSize: "12px", color: "lightgreen" }}
-          />
-        );
-      } else {
-        return <StopOutlined style={{ fontSize: "12px" }} />;
-      }
-    }
-  };
+  const renderDropBox = ({
+    id,
+    title,
+    hint,
+    help,
+    accept,
+    loaded,
+    beforeUpload,
+    onRemove,
+    removeTitle,
+  }) => (
+    <Dragger
+      id={id}
+      className={"home-input-box" + (loaded ? " home-input-box-loaded" : "")}
+      disabled={loaded}
+      accept={accept}
+      showUploadList={false}
+      name={id}
+      multiple={false}
+      maxCount={1}
+      action="dummy-post"
+      beforeUpload={beforeUpload}>
+      <p className="home-input-box-icon">
+        {loaded ? <CheckCircleFilled /> : <InboxOutlined />}
+      </p>
+      <p className="home-input-box-title">
+        {title}
+        <span onClick={(e) => e.stopPropagation()}>
+          <Tooltip title={help} placement="bottom">
+            <QuestionCircleOutlined className="home-input-box-help" />
+          </Tooltip>
+        </span>
+      </p>
+      <p className="home-input-box-hint">
+        {loaded ? "Loaded" : hint}
+        {loaded && (
+          <Button
+            title={removeTitle}
+            type={"ghost"}
+            className="home-input-remove-button"
+            shape={"circle"}
+            size={"small"}
+            onClick={onRemove}>
+            <DeleteOutlined />
+          </Button>
+        )}
+      </p>
+    </Dragger>
+  );
 
   return (
     <React.Fragment>
       <div id="home-input-area">
-        <Dragger
-          disabled={props.hammMatrix && props.metadata ? true : false}
-          accept={".csv, .fa, .fasta, .fna, .aln, .msa"}
-          showUploadList={false}
-          name="inputFiles"
-          multiple={true}
-          maxCount={2}
-          action="dummy-post"
-          style={{
-            backgroundColor: "transparent",
-            minHeight: "calc(100vh - 400px)",
-            minWidth: "calc(100vw - 50px)",
-          }}
-          beforeUpload={beforeUploadHandler}>
-          <Row id="home-input-dragger" justify="space-around" align="middle">
-            <Col xs={24}>
-              <Row align="center">
-                <Col xs={24} md={16} xl={12} xxl={8}>
-                  <p id="home-input-dragger-text-title">GraphSNP</p>
-                  <p id="home-input-dragger-text-subtitle">{graphSNP_desc}</p>
-                  <p id="home-input-dragger-text">
-                    [Drag and drop input files here and click either Distances
-                    or Graph to start visualising]
-                  </p>
-                </Col>
-              </Row>
-            </Col>
+        <Row id="home-input-dragger" justify="space-around" align="middle">
+          <Col xs={24}>
+            <Row align="center">
+              <Col xs={24} md={16} xl={12} xxl={8}>
+                <p id="home-input-dragger-text-title">GraphSNP</p>
+                <p id="home-input-dragger-text-subtitle">{graphSNP_desc}</p>
+                <p id="home-input-dragger-text">
+                  [Load an alignment or distance matrix, add a metadata table
+                  to group and colour samples, then click either Distances or
+                  Graph to start visualising]
+                </p>
+              </Col>
+            </Row>
+          </Col>
 
-            <Col xs={24}>
-              <Row id={"home-input-dragger-buttons"} align={"center"}>
-                <Col xs={24} sm={8} md={7} xl={5} xxl={3}>
-                  <Button
-                    id="home-input-button-snps"
-                    shape={"round"}
-                    size={"large"}
-                    type={"ghost"}>
-                    {getIconStatus("SNP")}Alignment/matrix{"  "}
-                    <span style={{ marginLeft: "5px" }}>
-                      <Tooltip
-                        title="The alignment file must contain a minimum of two fasta-formatted nucleotide sequences of equal length (accepted file extension includes: .fa, .fasta, .fna, .mfa, .aln, .txt. A distance matrix input is a symmetric distance matrix table written in comma separated values (CSV) format (accepted file extension: .csv)."
-                        placement="rightTop">
-                        <QuestionCircleOutlined
-                          style={{ fontSize: "14px", color: "white" }}
-                        />
-                      </Tooltip>
-                    </span>
-                  </Button>
-                  <Button
-                    disabled={props.hammMatrix ? false : true}
-                    title={"Remove loaded alingment/matrix"}
-                    type={"ghost"}
-                    style={{ backgroundColor: "transparent" }}
-                    className="home-input-remove-button "
-                    shape={"circle"}
-                    size={"small"}
-                    onClick={removeSNPHandler}>
-                    <DeleteOutlined />
-                  </Button>
-                </Col>
-
-                <Col xs={24} sm={8} md={7} xl={5} xxl={3}>
-                  <Button
-                    id="home-input-button-metadata"
-                    shape={"round"}
-                    size={"large"}
-                    type={"ghost"}>
-                    {getIconStatus("Metadata")} Metadata{" "}
-                    <span style={{ marginLeft: "5px" }}>
-                      <Tooltip
-                        title="A metadata table written in CSV format (accepted file extension: .csv) with mandatory column sample_id, containing ids match to alignment/matrix file. An additional column listing sample’s collection time (scaled in days, header: collection_day) is required for transmission analysis."
-                        placement="rightTop">
-                        <QuestionCircleOutlined
-                          style={{ fontSize: "14px", color: "white" }}
-                        />
-                      </Tooltip>
-                    </span>
-                  </Button>
-                  <Button
-                    disabled={props.metadata ? false : true}
-                    title={"Remove loaded metadata"}
-                    type={"ghost"}
-                    style={{ backgroundColor: "transparent" }}
-                    className="home-input-remove-button "
-                    shape={"circle"}
-                    size={"small"}
-                    onClick={removeMetadataHandler}>
-                    <DeleteOutlined />
-                  </Button>
-                </Col>
-              </Row>
-            </Col>
-          </Row>
-        </Dragger>
+          <Col xs={24}>
+            <Row
+              id={"home-input-dragger-buttons"}
+              align={"top"}
+              justify={"center"}
+              style={{ columnGap: 24, rowGap: 16 }}>
+              <Col xs={22} sm={11} md={9} xl={7} xxl={5}>
+                {renderDropBox({
+                  id: "home-input-box-snps",
+                  title: "Alignment / matrix",
+                  hint: "Drop a FASTA alignment or a CSV distance matrix, or click to browse",
+                  help: "The alignment file must contain a minimum of two fasta-formatted nucleotide sequences of equal length (accepted file extensions: .fa, .fasta, .fna, .mfa, .aln, .msa). A distance matrix input is a symmetric distance matrix table written in comma separated values (CSV) format (accepted file extension: .csv).",
+                  accept: ALIGNMENT_MATRIX_ACCEPT,
+                  loaded: snpsLoaded,
+                  beforeUpload: snpsBeforeUploadHandler,
+                  onRemove: removeSNPHandler,
+                  removeTitle: "Remove loaded alignment/matrix",
+                })}
+              </Col>
+              <Col xs={22} sm={11} md={9} xl={7} xxl={5}>
+                {renderDropBox({
+                  id: "home-input-box-metadata",
+                  title: "Metadata",
+                  hint: "Drop a CSV metadata table, or click to browse",
+                  help: "A metadata table written in CSV format (accepted file extension: .csv) with mandatory column sample_id, containing ids match to alignment/matrix file. An additional column listing sample\u2019s collection time (scaled in days, header: collection_day) is required for transmission analysis.",
+                  accept: METADATA_ACCEPT,
+                  loaded: metadataLoaded,
+                  beforeUpload: metadataBeforeUploadHandler,
+                  onRemove: removeMetadataHandler,
+                  removeTitle: "Remove loaded metadata",
+                })}
+              </Col>
+            </Row>
+          </Col>
+        </Row>
       </div>
     </React.Fragment>
   );

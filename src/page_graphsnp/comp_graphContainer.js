@@ -37,7 +37,6 @@ import {
   downloadFileAsText,
   getColorByColorIndex,
   getEdgeAndArrowWidth,
-  createSVGStringFromObject,
 } from "../utils/utils";
 
 const _ = require("lodash");
@@ -56,7 +55,6 @@ const GraphContainer = (props) => {
 
   //Settings
   const graph_method = props.graphSettings.method;
-  const graph_typeOfAnalysis = props.graphSettings.typeOfAnalysis;
   const graph_layout = props.graphSettings.layout;
   const graph_isUserReDraw = props.graphSettings.isUserReDraw;
   const graph_isUserFilterEdges = props.graphSettings.isUserFilteringEdge;
@@ -76,8 +74,6 @@ const GraphContainer = (props) => {
   const graph_edge_labelSize = props.graphSettings.edge_labelSize;
   const graph_node_size = props.graphSettings.node_size;
   const graph_exportFormat = props.graphSettings.exportFormat;
-  const graph_isShowClustNotif = props.graphSettings.isShowClusterNotification;
-  const graph_isShowTransNotif = props.graphSettings.isShowTransNotification;
   const graph_isUserCompoundNodeRelayout = false;
 
   //Internal setting
@@ -107,6 +103,8 @@ const GraphContainer = (props) => {
         //console.log("9. SetTimeout end ##", +new Date());
       }, 100);
     }
+  // Trigger effect: intentionally runs only when the listed value changes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [graph_isUserReDraw]);
 
   useEffect(() => {
@@ -120,6 +118,8 @@ const GraphContainer = (props) => {
         props.isShowingLoadingModalToStore(false);
       }, 100);
     }
+  // Trigger effect: intentionally runs only when the listed value changes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isUserReloadSession]);
 
   useEffect(() => {
@@ -139,6 +139,8 @@ const GraphContainer = (props) => {
         props.changeIsUserDownloadingSetting(false);
       }
     }
+  // Trigger effect: intentionally runs only when the listed value changes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [graph_isUserDownloading]);
 
   useEffect(() => {
@@ -171,6 +173,8 @@ const GraphContainer = (props) => {
         props.changeIsUserClusteringSetting(false);
       }, 100);
     }
+  // Trigger effect: intentionally runs only when the listed value changes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [graph_clusterMethod, graph_isUserClustering]);
 
   useEffect(() => {
@@ -189,6 +193,8 @@ const GraphContainer = (props) => {
         props.changeIsUserRelayoutSetting(false);
       }, 100);
     }
+  // Trigger effect: intentionally runs only when the listed value changes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [graph_isUserRelayout]);
 
   useEffect(() => {
@@ -201,6 +207,8 @@ const GraphContainer = (props) => {
         //props.changeIsUserCompoundNodeRelayout(false);
       }, 100);
     }
+  // Trigger effect: intentionally runs only when the listed value changes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [graph_isUserCompoundNodeRelayout]);
 
   useEffect(() => {
@@ -240,6 +248,8 @@ const GraphContainer = (props) => {
         cytoscapeRef.current = cy;
       }
     }
+  // Trigger effect: intentionally runs only when the listed value changes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [graph_isEdgeScaled, graph_edgeScaleFactor]);
 
   useEffect(() => {
@@ -276,6 +286,8 @@ const GraphContainer = (props) => {
       }
       cytoscapeRef.current = cy;
     }
+  // Trigger effect: intentionally runs only when the listed value changes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [graph_isEdgesHideByCutoff, graph_edgesHideCutoff]);
 
   useEffect(() => {
@@ -561,10 +573,6 @@ const GraphContainer = (props) => {
             nodeData && nodeData.size
               ? nodeData.contents
               : [evt.target.data("id")]; //always return arr
-          let prev_selected_nodes = cy
-            .elements("node:selected")
-            .map((d) => (d ? d.id() : null)); // always return empty arr or with id(s)
-          //let current_selected_nodes = prev_selected_nodes.concat(nodeId);
           props.changeSelectedNode(nodeId);
         });
         //click on background listener

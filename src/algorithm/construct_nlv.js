@@ -6,7 +6,7 @@ const _ = require("lodash");
 
 export function createCATHAI(mat, edgeCutoff) {
   //Assumed the input is true
-  //Take an adjacency Map of pair-wise SNVs distance and edgecutoff (number > 0)
+  //Take an adjacency Map of pair-wise SNVs distance and edgecutoff (number >= 0)
   //Return graph with only edge that have minimum value among other pair-wise sibling edges (format adjacency list)
 
   let nodeList = mat.keys();

@@ -78,7 +78,7 @@ const Extra = (props) => {
             <li>
               {" "}
               GraphSNP (available soon). In the meantime, please cite this
-              website: https://graphsnp.beatsonlab.com{" "}
+              website: https://graphsnp.fordlab.com{" "}
             </li>
             <li>
               {" "}

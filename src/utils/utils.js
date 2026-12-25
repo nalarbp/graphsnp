@@ -313,6 +313,5 @@ export function createSVGStringFromObject(obj_in) {
     "</svg>";
 
   let a = svgToDataURL(svgString);
-  console.log(a);
   return a;
 }

@@ -1,3 +1,4 @@
+import { notifyError } from "../utils/notify";
 import { message } from "antd";
 import { csv } from "d3-fetch";
 import { utcParse } from "d3-time-format";
@@ -22,7 +23,8 @@ function replaceNon_ATGCN_chars(fastaText) {
     if (line.startsWith(">")) {
       processedFasta += line + "\n";
     } else {
-      let processedLine = line.replace(/[^ATCGN]/g, "N");
+      // uppercase first so lowercase bases (a/t/c/g) are kept, not masked as N
+      let processedLine = line.toUpperCase().replace(/[^ATCGN]/g, "N");
       processedFasta += processedLine + "\n";
     }
   }
@@ -55,21 +57,21 @@ export async function snpsLoader(
 
       if (!success) {
         noErr = false;
-        alert("Parsing error:", parsedSequence.name);
+        notifyError("Parsing error: " + parsedSequence.name);
         propsIsinputLoadingToStore(false);
         break;
       }
 
       if (messages.length > 0) {
         noErr = false;
-        alert(messages[0]);
+        notifyError(messages[0]);
         propsIsinputLoadingToStore(false);
         break;
       }
 
       if (seqLen.length > 1) {
         noErr = false;
-        alert("Size error: Alignment required sequences with same length");
+        notifyError("Size error: Alignment required sequences with same length");
         propsIsinputLoadingToStore(false);
         break;
       }
@@ -78,7 +80,7 @@ export async function snpsLoader(
         isolateName[parsedSequence.name] = true;
       } else {
         noErr = false;
-        alert("Sequence error: Duplicated sequence");
+        notifyError("Sequence error: Duplicated sequence");
         propsIsinputLoadingToStore(false);
         break;
       }
@@ -110,7 +112,7 @@ export async function snpsLoader(
       }, 100);
     }
   } else {
-    alert("Error: Check the SNP alignment input requirements");
+    notifyError("Error: Check the SNP alignment input requirements");
     propsIsinputLoadingToStore(false);
   }
 }
@@ -156,11 +158,11 @@ export async function getMatrixInput(fileURL, matrixToStore, setisLoading) {
         console.timeEnd("loadingMatrix");
       }, 100);
     } else {
-      alert("Invalid CSV matrix: not symetrical");
+      notifyError("Invalid CSV matrix: not symmetrical");
       setisLoading(false);
     }
   } else {
-    alert("First column in CSV matrix cannot an empty string");
+    notifyError("First column in CSV matrix cannot be an empty string");
     setisLoading(false);
   }
 }
@@ -187,11 +189,16 @@ export async function getMetadataInput(
   });
 
   if (!header_is_valid) {
-    alert("Error: Metadata requires sample_id column");
+    notifyError("Error: Metadata requires sample_id column");
     setisLoading(false);
     return;
   }
   //add header transformation here
+
+  // trim ids first so "A" and "A " are detected as duplicates / empty ids
+  data_promise_raw.forEach(function (d) {
+    d.sample_id = typeof d.sample_id === "string" ? d.sample_id.trim() : "";
+  });
 
   const sample_id = _.countBy(data_promise_raw, "sample_id");
   const duplicatedRecords = Object.keys(sample_id)
@@ -201,33 +208,33 @@ export async function getMetadataInput(
     .filter((d) => d.count > 1);
 
   if (duplicatedRecords.length > 0) {
-    alert("Error: Duplicated id(s)" + `${JSON.stringify(duplicatedRecords)}`);
+    notifyError(
+      "Duplicated id(s): " + duplicatedRecords.map((d) => `${d.name} (x${d.count})`).join(", ")
+    );
     setisLoading(false);
     return;
   }
 
   const sample_id_empty = sample_id[""] ? true : false;
   if (sample_id_empty) {
-    alert("Error: Empty id(s)");
+    notifyError("Error: Empty id(s)");
     setisLoading(false);
     return;
   }
 
   if (Object.keys(data_promise_raw[0]).indexOf("collection_day") !== -1) {
-    let isolate_start_datevalid = false;
+    let hasInvalidDay = false;
     data_promise_raw.forEach(function (d) {
-      d.sample_id = d.sample_id.replace(/\s*$/, "");
-      d.collection_day =
-        d.collection_day && parseInt(d.collection_day.replace(/\s*$/, ""))
-          ? parseInt(d.collection_day.replace(/\s*$/, ""))
-          : null;
-      if (!d.collection_day) {
-        isolate_start_datevalid = true;
+      const day = parseInt(String(d.collection_day || "").trim(), 10);
+      // day 0 is valid; only non-numeric / empty values are invalid
+      d.collection_day = Number.isNaN(day) ? null : day;
+      if (d.collection_day === null) {
+        hasInvalidDay = true;
       }
     });
 
-    if (isolate_start_datevalid) {
-      alert("Invalid collection_day ");
+    if (hasInvalidDay) {
+      notifyError("Invalid collection_day: values must be whole numbers (days)");
       setisLoading(false);
       return;
     }
@@ -355,42 +362,28 @@ export async function loadSNPsequence(
 }
 
 //Utils
-export function extensionCheck(fileExtension) {
-  let seqExtension = [".fa", ".fasta", ".fna", ".aln", ".msa"];
-  let metaExtension = [".csv"];
-  if (seqExtension.indexOf(fileExtension) !== -1) {
-    return "SNP";
-  }
-  if (metaExtension.indexOf(fileExtension) !== -1) {
-    return "MetaOrMatrix";
-  }
+export const ALIGNMENT_EXTENSIONS = [".fa", ".fasta", ".fna", ".mfa", ".aln", ".msa"];
+export const MATRIX_EXTENSIONS = [".csv"];
+export const METADATA_EXTENSIONS = [".csv"];
+
+export function getFileExtension(fileName) {
+  const m = String(fileName).match(/\.[0-9a-z]+$/i);
+  return m ? m[0].toLowerCase() : "";
 }
 
-export async function loadMetaOrMatrix(
-  fileURL,
-  metadataToStore,
-  colorLUTtoStore,
-  categoricalMapToStore,
-  hmmMatrixToStore,
-  isinputLoadingToStore
-) {
-  let data_promise_raw = await csv(fileURL).then(function (result) {
-    return result;
-  });
-  let metaIdHeader = "sample_id";
-  let inputHeaders = Object.keys(data_promise_raw[0]);
-
-  if (inputHeaders.indexOf(metaIdHeader) !== -1) {
-    getMetadataInput(
-      fileURL,
-      metadataToStore,
-      colorLUTtoStore,
-      categoricalMapToStore,
-      isinputLoadingToStore
+// Distance matrix CSV dropped into the alignment/matrix box.
+// Guards against a metadata table (has a sample_id column) being dropped there.
+export async function loadMatrixCSV(fileURL, hmmMatrixToStore, setisLoading) {
+  const rows = await csv(fileURL);
+  const headers = rows.columns || [];
+  if (headers.indexOf("sample_id") !== -1) {
+    notifyError(
+      "This file has a sample_id column, so it looks like a metadata table. Please drop it in the Metadata box."
     );
-  } else {
-    getMatrixInput(fileURL, hmmMatrixToStore, isinputLoadingToStore);
+    setisLoading(false);
+    return;
   }
+  getMatrixInput(fileURL, hmmMatrixToStore, setisLoading);
 }
 
 export const getParticleHeight = String(util.vh(100) - 400) + "px";

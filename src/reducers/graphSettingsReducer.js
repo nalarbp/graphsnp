@@ -26,7 +26,10 @@ const graphSettingsReducer = (prevState, action) => {
 
     case constant.SETTING_EDGE_FILTER_CUTOFF:
       let newState_efc = Object.assign({}, prevState);
-      if (action.payload && action.payload !== prevState.edgeFilterCutoff) {
+      if (
+        typeof action.payload === "number" &&
+        action.payload !== prevState.edgeFilterCutoff
+      ) {
         newState_efc.edgeFilterCutoff = action.payload;
       }
       return newState_efc;

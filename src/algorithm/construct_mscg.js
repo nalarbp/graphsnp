@@ -6,11 +6,10 @@ const kruskalMST = require("kruskal-mst");
 const _ = require("lodash");
 export function createMSCG(rawMatrix, edgeCutoff) {
   //Assumed the input is true
-  //Take an adjacency Map of pair-wise SNVs distance and edgecutoff (number > 0)
+  //Take an adjacency Map of pair-wise SNVs distance and edgecutoff (number >= 0)
   //Return graph with only edge that have minimum value among other pair-wise sibling edges (format adjacency list)
   let mat = _.cloneDeep(rawMatrix);
 
-  let minDistLut = new Map();
   let nodeList_CATHAI = [];
   let edgeList_CATHAI = [];
 
@@ -21,7 +20,7 @@ export function createMSCG(rawMatrix, edgeCutoff) {
     //+save nodes
     nodeList_CATHAI.push(key);
     //+remove edges below the cut-off
-    if (edgeCutoff !== null && edgeCutoff > 0) {
+    if (edgeCutoff !== null && edgeCutoff !== undefined && edgeCutoff >= 0) {
       let filteredVal = val.filter((e) => {
         return e.value <= edgeCutoff;
       });

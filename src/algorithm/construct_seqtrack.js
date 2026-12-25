@@ -2,12 +2,9 @@
 /* Adapted from SeqTrack algorithm implemented in:
 - paper
 */
-import GraphEdgeList from "../model/graphEdgeList_prop";
-import Moment from "moment";
-import { extendMoment } from "moment-range";
+import { notifyError } from "../utils/notify";
 
 const _ = require("lodash");
-const moment = extendMoment(Moment);
 var dbinom = require("@stdlib/stats-base-dists-binomial-pmf");
 
 export function createSeqTrack(
@@ -26,8 +23,11 @@ export function createSeqTrack(
   hammingDistMat.forEach((val, key) => {
     let caseID = key;
     let meta = metadataMap.get(key);
-    let colDay = meta && meta.collection_day ? meta.collection_day : null;
-    if (meta && colDay) {
+    let colDay =
+      meta && meta.collection_day !== undefined && meta.collection_day !== null
+        ? meta.collection_day
+        : null;
+    if (meta && colDay !== null) {
       cases.push({ id: caseID, day: colDay });
     } else {
       paramsError = true;
@@ -37,7 +37,7 @@ export function createSeqTrack(
 
   //check that all id in alignment have metadata (we only collection_day)
   if (paramsError) {
-    alert("No collection day data for id(s): ", missingMeta.join(", "));
+    notifyError("No collection day data for id(s): " + missingMeta.join(", "));
   }
 
   //Fun 4: Running selAmongAncestors
@@ -57,7 +57,7 @@ export function createSeqTrack(
           d["day"] = metadata.get(d.id).collection_day;
           return d;
         })
-        .sort((a, b) => a.day > b.day);
+        .sort((a, b) => a.day - b.day);
 
       // if mutation rate not available, choose the oldest one
 
@@ -65,7 +65,6 @@ export function createSeqTrack(
         let oldestAnces = ancesWithLowestSNPdist_wDay[0];
         return { ances: oldestAnces.id, snpDist: oldestAnces.snpDist };
       } else {
-        console.log("with mutation");
         let case_day = aCase.day;
         let ancesWithLowestSNPdist_wDayDiff = ancesWithLowestSNPdist_wDay.map(
           (a) => {

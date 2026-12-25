@@ -3,7 +3,7 @@ import GraphEdgeList from "../model/graphEdgeList_prop";
 const _ = require("lodash");
 export function createCATHAI(rawMatrix, edgeCutoff) {
   //Assumed the input is true
-  //Take an adjacency Map of pair-wise SNVs distance and edgecutoff (number > 0)
+  //Take an adjacency Map of pair-wise SNVs distance and edgecutoff (number >= 0)
   //Return graph with only edge <= cut-off
   let mat = _.cloneDeep(rawMatrix);
   let edgeList = [];
@@ -13,7 +13,7 @@ export function createCATHAI(rawMatrix, edgeCutoff) {
     let sortedRow = val;
 
     //Filter by cut-off
-    if (edgeCutoff !== null && edgeCutoff > 0) {
+    if (edgeCutoff !== null && edgeCutoff !== undefined && edgeCutoff >= 0) {
       sortedRow = sortedRow.filter((e) => {
         return e.value <= edgeCutoff;
       });

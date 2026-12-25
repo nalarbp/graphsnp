@@ -1,0 +1,6 @@
+name: graphsnp_v1
+channels:
+  - conda-forge
+dependencies:
+  - nodejs=16   # react-scripts 4.0.1 (webpack 4) needs Node <=16
+  - git

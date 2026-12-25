@@ -1,3 +1,4 @@
+import { notifyError } from "./notify";
 import { createCATHAI } from "../algorithm/construct_cathai";
 import { createCGE } from "../algorithm/construct_cge";
 import { createMCG } from "../algorithm/construct_mcg";
@@ -27,14 +28,14 @@ export function createGraphObject(
       graphObject.edges = cathai_graph.edges;
       break;
     case "mscg":
-      if (edgeCutoff) {
+      if (edgeCutoff !== null && edgeCutoff !== undefined) {
         let mscg_graph = createMSCG(hammingMatrix, edgeCutoff);
         graphObject.creator = "mscg";
         graphObject.nodes = mscg_graph.nodes;
         graphObject.edges = mscg_graph.edges;
         graphObject.clusterGroup = mscg_graph.clusterGroup;
       } else {
-        alert("Require a cut-off. Please input one.");
+        notifyError("Require a cut-off. Please input one.");
       }
       break;
     case "cge":

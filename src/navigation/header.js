@@ -1,12 +1,14 @@
 import { Col, Row } from "antd";
 import React from "react";
 import logo from "../img/logo.png";
+import LegacyBanner from "./legacy_banner";
 import NavigationMenu from "./navigation";
 import "./style_navigation.css";
 
 const Header = (props) => {
   return (
     <React.Fragment>
+      <LegacyBanner />
       <Row className="main-header">
         <Col id="header-navigation" xs={18}>
           <NavigationMenu />

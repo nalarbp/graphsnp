@@ -3,7 +3,7 @@ import GraphEdgeList from "../model/graphEdgeList_prop";
 const _ = require("lodash");
 export function createMCG(rawMatrix, edgeCutoff) {
   //Assumed the input is true
-  //Take an adjacency Map of pair-wise SNVs distance and edgecutoff (number > 0)
+  //Take an adjacency Map of pair-wise SNVs distance and edgecutoff (number >= 0)
   //Return graph with only edge that have minimum value among other pair-wise sibling edges (format adjacency list)
   let mat = _.cloneDeep(rawMatrix);
   let edgeList = [];
@@ -36,7 +36,7 @@ export function createMCG(rawMatrix, edgeCutoff) {
     }
 
     //Filter by cut-off
-    if (edgeCutoff !== null && edgeCutoff > 0) {
+    if (edgeCutoff !== null && edgeCutoff !== undefined && edgeCutoff >= 0) {
       sortedRow = sortedRow.filter((e) => {
         return e.value <= edgeCutoff;
       });

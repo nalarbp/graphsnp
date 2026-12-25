@@ -13,7 +13,7 @@ const loadingIcon = <LoadingOutlined style={{ fontSize: 34 }} spin />;
 
 const Home = (props) => {
   return (
-    <React.Fragment>
+    <div id="home-page">
       <Row>
         <Col id="home-loading-info">
           <Modal
@@ -40,17 +40,17 @@ const Home = (props) => {
         <InputPlaceholder />
       </Row>
 
-      <Row id="home-preloaded-data">
-        <p style={{ fontSize: "10px" }}>
-          <b>Select a preloaded dataset for a quick demo</b>
-        </p>
-        <SelectDemoData />
-      </Row>
+      <div id="home-bottom">
+        <Row id="home-preloaded-data">
+          <p style={{ fontSize: "10px" }}>
+            <b>Select a preloaded dataset for a quick demo</b>
+          </p>
+          <SelectDemoData />
+        </Row>
 
-      <Row>
         <FooterComponent />
-      </Row>
-    </React.Fragment>
+      </div>
+    </div>
   );
 };
 

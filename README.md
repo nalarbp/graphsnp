@@ -1,10 +1,15 @@
 # GraphSNP
 
+> **GraphSNP v2 is now available: https://scifr.fordelab.com/graphsnp**
+>
+> v2 is a rewrite of GraphSNP, powered by our new architecture SCIFR ([doi: 10.1093/bioadv/vbag282](https://doi.org/10.1093/bioadv/vbag282)), with the same overall functionality. It adds projects, resumable workspaces and exportable reports.
+> GraphSNP v1 (this repository) will become a frozen legacy version on **July 1, 2027**.
+
 GraphSNP: An interactive SNP distance viewer for investigating outbreaks and transmission networks using a graph approach.
 
 # How to use it online
 
-Drag and drop input files at: https://graphsnp.beatsonlab.com/
+Drag and drop input files at: https://graphsnp.fordlab.com/
 
 # How to use it offline
 
@@ -16,4 +21,12 @@ Drag and drop input files at: https://graphsnp.beatsonlab.com/
 
 # Development use
 
-Will be available soon.
+Requires Node.js 16 (see `environment.yml`).
+
+```
+mamba env create -f environment.yml && mamba activate graphsnp_v1
+export NODE_OPTIONS=--openssl-legacy-provider
+npm ci
+npm start          # dev server
+npm run build      # production build to build/
+```

@@ -1,7 +1,6 @@
 import { Button, Col, Modal, Row } from "antd";
 import React from "react";
 import compatibleBrowsers from "../img/compatibleBrowsers.png";
-import { graphSNP_desc } from "./util_home";
 
 const TextLink = (props) => {
   return (
@@ -14,7 +13,7 @@ const TextLink = (props) => {
 const FooterComponent = () => {
   const toolInfo = () => {
     Modal.info({
-      title: "GraphSNP v1.0",
+      title: "GraphSNP v1.1",
       content: (
         <div style={{ overflowX: "auto" }}>
           <p>Budi Permana</p>
@@ -65,7 +64,7 @@ const FooterComponent = () => {
 
   return (
     <React.Fragment>
-      <Row>
+      <Row id="home-footer-row">
         <Col id="home-footer-hanging">
           Compatible desktop browsers:
           <br></br>
@@ -84,18 +83,15 @@ const FooterComponent = () => {
               border: "None",
               padding: "0px",
             }}>
-            GraphSNP v1.0
+            GraphSNP v1.1
           </Button>
           <p>
-            <b>{graphSNP_desc}</b>
-            <br /> Developed by
+            Developed by
             <TextLink
               text={" Budi Permana "}
               link={"https://nalarbp.github.io"}
             />
-            at
-            <TextLink text={" Beatson Lab "} link={"https://beatsonlab.com/"} />
-            <br />
+            {" | "}
             <TextLink
               text={"The University of Queensland"}
               link={"https://www.uq.edu.au/"}

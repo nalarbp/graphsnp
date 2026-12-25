@@ -67,6 +67,8 @@ const MetadataBox = (props) => {
         });
       }
     }
+  // Intentionally runs only when the selected node changes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.selectedNode]);
 
   return (

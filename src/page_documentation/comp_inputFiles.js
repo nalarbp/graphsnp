@@ -3,7 +3,7 @@ import React from "react";
 import * as constant from "../utils/constants";
 import "./style_documentation.css";
 
-const { Title, Paragraph, Text } = Typography;
+const { Title, Text } = Typography;
 
 const InputFiles = () => {
   return (

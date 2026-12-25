@@ -1,3 +1,4 @@
+import { notifyError } from "../utils/notify";
 import {
   LoadingOutlined,
   QuestionCircleOutlined,
@@ -123,7 +124,7 @@ const SiderMenu = (props) => {
   };
 
   const reloadCompoundNodeLayoutHandler = () => {
-    console.log(props.graphObject);
+    // not implemented yet
   };
 
   const drawingHandler = () => {
@@ -139,7 +140,8 @@ const SiderMenu = (props) => {
   };
 
   const edgeCutoffHandler = (val) => {
-    if (val > 0) {
+    // 0 is valid: cutoff 0 keeps only identical genomes (0 SNPs); null = cleared box
+    if (typeof val === "number" && val >= 0) {
       props.changeEdgeFilterCutoffSetting(val);
     }
   };
@@ -186,7 +188,7 @@ const SiderMenu = (props) => {
   };
 
   const edgesHideCutoffMaxHandler = (val) => {
-    if (val > 0) {
+    if (val >= 0) {
       let newEdgeCutoff = { min: graph_edgesHideCutoff.min, max: val };
       props.changeEdgesHideCutoff(newEdgeCutoff);
     }
@@ -214,7 +216,7 @@ const SiderMenu = (props) => {
         if (props.graphClusters) {
           createClusterCSVFile(props.graphClusters.members);
         } else {
-          alert("No file: Need to initiate detect cluster first ");
+          notifyError("No file: Need to initiate detect cluster first");
         }
         break;
       case "svg":
@@ -439,6 +441,7 @@ const SiderMenu = (props) => {
           </p>
           <InputNumber
             min={0}
+            precision={0}
             disabled={
               graph_isUserFilterEdges &&
               props.hammMatrix &&

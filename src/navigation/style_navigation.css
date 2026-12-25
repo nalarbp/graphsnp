@@ -1,6 +1,6 @@
 .main-header {
   background-color: rgb(255, 255, 255);
-  width: 100vw;
+  width: 100%;
   height: auto;
   border-bottom: 1px solid rgb(205, 205, 205, 0);
 }
@@ -33,4 +33,69 @@
     margin-left: 10px;
   }
   
+}
+
+/* v1 -> v2 legacy notice */
+:root {
+  --legacy-banner-h: 96px;
+  --main-header-h: 81px;
+}
+
+.legacy-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 28px;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--legacy-banner-h);
+  padding: 8px 20px;
+  font-family: "Nunito", sans-serif;
+  font-size: 16px;
+  color: #ffffff;
+  background: linear-gradient(109.6deg, #3ea1db 0%, #5d34ec 48%, #c2178f 100%);
+}
+
+.legacy-banner-main {
+  display: flex;
+  flex-direction: column;
+  max-width: 860px;
+  line-height: 1.35;
+}
+
+.legacy-banner-title {
+  font-weight: 900;
+  font-size: 20px;
+}
+
+.legacy-banner-link {
+  padding: 6px 18px;
+  font-weight: 800;
+  color: #4a2bd6;
+  background: #ffffff;
+  border-radius: 20px;
+}
+
+.legacy-banner-link:hover {
+  color: #4a2bd6;
+  background: #ffb701;
+}
+
+/* narrow screens: let the banner grow with its content */
+@media (max-width: 900px) {
+  :root {
+    --legacy-banner-h: 190px;
+  }
+  .legacy-banner {
+    flex-direction: column;
+    text-align: center;
+    gap: 6px;
+  }
+  .legacy-banner-title {
+    font-size: 16px;
+  }
+  .legacy-banner-text {
+    font-size: 14px;
+  }
 }

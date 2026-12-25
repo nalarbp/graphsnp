@@ -162,7 +162,6 @@ export function changeNodeSizeSetting(val) {
 }
 
 export function changeIsShowClustNotif(val) {
-  console.log("action checked");
   return {
     type: constant.SETTING_IS_CLUST_NOTIF_DISPLAYED,
     payload: val,

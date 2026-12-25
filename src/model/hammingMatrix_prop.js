@@ -1,5 +1,3 @@
-const hammingDistance = require("hamming");
-
 function HammingMatrix(seqInJSON) {
   //make sure seqInJSON is true, containing at least 2 ids and sequences
   this.seq = seqInJSON;
@@ -86,16 +84,15 @@ function calculateHammingDistATGC(s1, s2) {
     return null;
   }
 
+  // case-insensitive: "A" and "a" are the same base
+  s1 = s1.toUpperCase();
+  s2 = s2.toUpperCase();
+
   var i = s1.length;
   var sum = 0;
-
   while (i--) {
-    let s1_exclusiveATGC = ["A", "T", "G", "C", "a", "t", "g", "c"].includes(
-      s1[i]
-    );
-    let s2_exclusiveATGC = ["A", "T", "G", "C", "a", "t", "g", "c"].includes(
-      s2[i]
-    );
+    let s1_exclusiveATGC = ["A", "T", "G", "C"].includes(s1[i]);
+    let s2_exclusiveATGC = ["A", "T", "G", "C"].includes(s2[i]);
     if (s1_exclusiveATGC && s2_exclusiveATGC) {
       if (s1[i] !== s2[i]) {
         sum++;
