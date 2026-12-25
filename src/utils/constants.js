@@ -97,9 +97,9 @@ export const DEMO = {
 
 //Input files template
 export const TEMPLATE = {
-  snps: "./data/templateFile/snps_alignment_input_example.fasta",
-  metadata: "./data/templateFile/metadata_input_example.csv",
-  distanceMatrix: "./data/templateFile/distanceMatrix_input_example.csv",
+  snps: "./data/templateFIle/snps_alignment_input_example.fasta",
+  metadata: "./data/templateFIle/metadata_input_example.csv",
+  distanceMatrix: "./data/templateFIle/distanceMatrix_input_example.csv",
 };
 
 //User manual
